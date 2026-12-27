@@ -1,148 +1,108 @@
-# 🍷 QwikGit — Git Automation for Homebrew 🍺
+# QwikGit
 
-**QwikGit** is a lightweight Git automation CLI written in Bash.
+Lightweight Git automation CLI written in Bash.
 
-Automate your everyday Git workflow with two simple commands: commit and push changes, or create and publish a Git release.
+QwikGit automates common Git workflows with a minimal command interface. It provides two commands for committing, pushing changes, and creating versioned releases.
 
-## 📦 Installation
+## Features
 
-Install QwikGit using Homebrew:
+- Automatic Git repository detection.
+- Stage all changes with `git add .`.
+- Commit and push changes in one command.
+- Automatic timestamp-based commit messages.
+- Version-based Git releases with annotated commit messages.
+- Automatic Git tag creation and publishing.
 
-```bash
-brew tap andrewalevin/qwikgit
-brew install qwikgit
+## Project Structure
+
+```text
+qwikgit/
+├── bin/
+│   ├── git-add-commit-push.sh
+│   └── git-add-commit-push-tag-release.sh
+├── lib/
+│   ├── git.sh
+│   └── version.sh
+└── qwikgit.sh
 ```
 
-## 🚀 Usage
+### Components
 
-QwikGit provides two commands through a single CLI:
+| Path | Description |
+|---|---|
+| `qwikgit.sh` | Main CLI entry point and command dispatcher |
+| `bin/git-add-commit-push.sh` | Commit and push workflow |
+| `bin/git-add-commit-push-tag-release.sh` | Versioned release workflow |
+| `lib/git.sh` | Git repository detection and Git operations |
+| `lib/version.sh` | Project version detection |
 
-### 1️⃣ Commit & Push — `12`
+## Commands
 
-Automatically stage, commit and push changes to the remote repository.
+### `12` — Git Add, Commit & Push
 
-**Automatic commit message:**
+Stages all changes, creates a commit, and pushes it to the configured remote.
 
 ```bash
 qwikgit 12
 ```
 
-Generates a timestamp as the commit message:
+Without a custom message, QwikGit generates a timestamp:
 
 ```text
-2026-12-27 05:30:00
+2026-12-27 12:30:45
 ```
 
-**Custom commit message:**
+You can also provide a custom commit message:
 
 ```bash
 qwikgit 12 Update README
-qwikgit 12 Add new Redis provider
-qwikgit 12 Fix authentication bug
+qwikgit 12 Fix authentication logic
 ```
 
-Custom messages can be provided without quotation marks.
+The command automatically searches for the Git repository in the current directory and its parent directories.
 
-### 2️⃣ Release — `23`
+### `23` — Git Release
 
-Automatically create and publish a Git release using the project version.
+Creates a versioned Git release.
 
 ```bash
 qwikgit 23
 ```
 
-QwikGit performs the following operations:
+The command:
 
-1. 🔍 Finds the Git repository root.
-2. 📋 Detects the project version from `pyproject.toml`.
-3. 🏷️ Generates a Git tag using the `vVERSION` format.
-4. 📦 Stages and commits changes with `Release vVERSION`.
-5. 🚀 Pushes the commit to the remote repository.
-6. 🏷️ Creates the Git tag.
-7. ☁️ Pushes tags to the remote repository.
+1. Detects the project version from `pyproject.toml`.
+2. Creates a Git tag using the `vVERSION` format.
+3. Commits all changes with the message `Release vVERSION`.
+4. Pushes the commit.
+5. Creates and pushes the release tag.
 
-For example, if the project version is `0.1.0`, QwikGit creates:
+For example, with version `0.1.0`, the resulting tag is:
 
 ```text
 v0.1.0
 ```
 
-## 🔄 Update
+**Version detection:** The current implementation reads the version from the `[project].version` field in `pyproject.toml`. It requires Python 3.11 or newer.
 
-Update QwikGit to the latest available version:
+## Requirements
 
-```bash
-brew update
-brew upgrade qwikgit
-```
-
-## 🛠️ Developer Notes
-
-### Publishing a new version
-
-**1. Update the source repository**
-
-Make the necessary changes in:
-
-https://github.com/andrewalevin/qwikgit
-
-**2. Create a Git release**
-
-Publish a new version using a Git tag, for example:
-
-```bash
-git tag v0.1.1
-git push origin v0.1.1
-```
-
-**3. Calculate the SHA256 checksum**
-
-Download the release archive and calculate its checksum:
-
-```bash
-curl -L https://github.com/andrewalevin/qwikgit/archive/refs/tags/v0.1.1.tar.gz | shasum -a 256
-```
-
-**4. Update the Homebrew Formula**
-
-Edit:
-
-```text
-Formula/qwikgit.rb
-```
-
-Update the release URL and SHA256 checksum.
-
-**5. Test the Formula**
-
-```bash
-brew audit --strict --new --formula Formula/qwikgit.rb
-brew reinstall --build-from-source ./Formula/qwikgit.rb
-brew test qwikgit
-```
-
-**6. Publish the Formula**
-
-```bash
-git add .
-git commit -m "Update QwikGit to v0.1.1"
-git push origin main
-```
-
-## 📋 Requirements
-
-- macOS or Linux
-- Homebrew
-- Git
 - Bash
-- Python 3.11+ for `pyproject.toml` version detection
+- Git
+- Python 3.11+ (required for version detection in command `23`)
 
-## 🔗 Links
+## Usage
 
-- [QwikGit Source Repository](https://github.com/andrewalevin/qwikgit)
-- [Homebrew Tap](https://github.com/andrewalevin/homebrew-qwikgit)
-- [Homebrew Documentation](https://docs.brew.sh/)
+Run QwikGit from any directory inside a Git repository:
 
-## 📄 License
+```bash
+./qwikgit.sh 12
+./qwikgit.sh 12 Update project files
+./qwikgit.sh 23
+```
 
-MIT
+The CLI searches the current directory and its parent directories to locate the Git repository root.
+
+## License
+
+See [LICENSE](LICENSE).
