@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 show_help() {
   cat <<EOF
-QwikGit - Git automation CLI
+🍷 QwikGit - Git automation CLI
 
 Usage:
   qwikgit [command] [arguments]
