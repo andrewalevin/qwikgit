@@ -47,6 +47,17 @@ jobs:
 
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
 
+      - name: Verify Homebrew Token
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [[ -z "$TAP_TOKEN" ]]; then
+            echo "::error::HOMEBREW_TAP_TOKEN is missing!"
+            exit 1
+          fi
+
+          echo "Homebrew token is configured."
+
       - name: Checkout Homebrew Tap
         uses: actions/checkout@v4
         with:
