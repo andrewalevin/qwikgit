@@ -6,61 +6,75 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 source "$SCRIPT_DIR/lib/git-project-finder.sh"
-source "$SCRIPT_DIR/lib/version-project-detector.sh"
 source "$SCRIPT_DIR/lib/git-workflow.sh"
+source "$SCRIPT_DIR/lib/version-project-detector.sh"
 source "$SCRIPT_DIR/lib/github-release.sh"
 
-[[ "${1:-}" != "-h" && "${1:-}" != "--help" ]] || {
-  echo "Usage: qwikgit release [version] [--title TITLE]"
-  exit 0
+show_help() {
+  printf 'Usage: qwikgit release [version] [--title TITLE]\n'
 }
 
-TAG="${1:-}"
-RELEASE_TITLE="${3:-}"
+TAG=""
+RELEASE_TITLE=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --title)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        printf '❌ Missing release title.\n' >&2
+        exit 1
+      fi
+
+      RELEASE_TITLE="$2"
+      shift 2
+      ;;
+
+    -h|--help)
+      show_help
+      exit 0
+      ;;
+
+    -*)
+      printf '❌ Unknown argument: %s\n' "$1" >&2
+      show_help >&2
+      exit 1
+      ;;
+
+    *)
+      if [[ -n "$TAG" ]]; then
+        printf '❌ Too many arguments.\n' >&2
+        show_help >&2
+        exit 1
+      fi
+
+      TAG="$1"
+      shift
+      ;;
+  esac
+done
 
 prepare_git_root || exit 1
 
 if [[ -z "$TAG" ]]; then
-  TAG="v$(get_version)" || exit 1
+  VERSION="$(get_version)" || {
+    printf '❌ Project version not found.\n' >&2
+    exit 1
+  }
+
+  TAG="v$VERSION"
 fi
-
-[[ -n "$TAG" ]] || {
-  echo "❌ Project version not found." >&2
-  exit 1
-}
-
-if [[ "${2:-}" == "--title" && -z "$RELEASE_TITLE" ]]; then
-  echo "❌ Missing release title." >&2
-  exit 1
-fi
-
-if [[ -n "${2:-}" && "${2:-}" != "--title" ]]; then
-  echo "❌ Unknown argument: $2" >&2
-  exit 1
-fi
-
-if [[ -n "${4:-}" ]]; then
-  echo "❌ Too many arguments." >&2
-  exit 1
-fi
-
-git check-ref-format "refs/tags/$TAG" || {
-  echo "❌ Invalid Git tag: $TAG" >&2
-  exit 1
-}
 
 RELEASE_TITLE="${RELEASE_TITLE:-$TAG}"
 
-git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1 && {
-  echo "❌ Git tag already exists: $TAG" >&2
-  exit 1
-}
+git_validate_tag "$TAG" || exit 1
 
-git_prepare_release "Release $TAG"
+git_stage_changes || exit 1
+git_commit_if_needed "Release $TAG" || exit 1
+git_push_if_needed || exit 1
 
-git tag "$TAG"
-git push origin "refs/tags/$TAG"
+git_create_tag "$TAG" || exit 1
+git_push_tag "$TAG" || exit 1
 
-github_create_release "$TAG" "$RELEASE_TITLE"
+github_create_release "$TAG" "$RELEASE_TITLE" || exit 1
 
-printf '\n✅ Release completed: %s\n' "$TAG"
+printf '\n✅ GitHub Release published successfully: %s\n' "$TAG"

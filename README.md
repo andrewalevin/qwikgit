@@ -120,7 +120,7 @@ qwikgit-core/
 │   ├── git-add-commit-push-tag.sh
 │   └── git-add-commit-push-release.sh
 ├── lib/
-│   ├── git-project-finder.sh
+│   ├── git-repo-finder.sh
 │   ├── git-workflow.sh
 │   ├── github-release.sh
 │   └── version-project-detector.sh

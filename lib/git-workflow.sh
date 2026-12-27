@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 
 git_stage_changes() {
@@ -31,10 +32,12 @@ git_push_if_needed() {
 
   if [[ -z "$UPSTREAM" ]]; then
     printf '🚀 No upstream configured. Pushing current branch...\n'
+
     git push || {
       printf '❌ Failed to push changes.\n' >&2
       return 1
     }
+
     return 0
   fi
 
@@ -50,10 +53,32 @@ git_push_if_needed() {
 
   printf '🚀 Pushing %s pending commit(s)...\n' "$PENDING_COMMITS"
 
-  if ! git push; then
+  git push || {
     printf '❌ Failed to push changes.\n' >&2
     return 1
-  fi
+  }
+}
+
+git_create_tag() {
+  local TAG="$1"
+
+  printf '🏷️ Creating Git tag: %s\n' "$TAG"
+
+  git tag "$TAG" || {
+    printf '❌ Failed to create Git tag: %s\n' "$TAG" >&2
+    return 1
+  }
+}
+
+git_push_tag() {
+  local TAG="$1"
+
+  printf '🚀 Pushing Git tag: %s\n' "$TAG"
+
+  git push origin "refs/tags/$TAG" || {
+    printf '❌ Failed to push Git tag: %s\n' "$TAG" >&2
+    return 1
+  }
 }
 
 git_commit_and_push() {
@@ -70,12 +95,4 @@ git_commit_and_push() {
   git_push_if_needed || return 1
 
   printf '✅ Commit and push completed successfully.\n'
-}
-
-git_prepare_release() {
-  local COMMIT_MESSAGE="$1"
-
-  git_stage_changes || return 1
-  git_commit_if_needed "$COMMIT_MESSAGE" || return 1
-  git_push_if_needed || return 1
 }
