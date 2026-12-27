@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$SCRIPT_DIR/lib/git-project-finder.sh"
 source "$SCRIPT_DIR/lib/version-project-detector.sh"
 source "$SCRIPT_DIR/lib/git-workflow.sh"
-source "$SCRIPT_DIR/lib/github-release.sh"
+source "$SCRIPT_DIR/lib/git-add-commit-push-tag-release.sh"
 
 [[ "${1:-}" != "-h" && "${1:-}" != "--help" ]] || {
   echo "Usage: qwikgit release [version] [--title TITLE]"
