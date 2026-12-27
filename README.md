@@ -1,4 +1,4 @@
-# QwikGit Core
+# 🍷 QwikGit Core
 
 **QwikGit** is a lightweight Bash-based Git automation CLI for simplifying everyday Git workflows.
 
