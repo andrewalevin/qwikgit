@@ -10,7 +10,6 @@ find_git_root() {
     fi
 
     [[ "$DIR" == "/" ]] && break
-
     DIR="$(dirname "$DIR")"
   done
 
@@ -31,30 +30,6 @@ prepare_git_root() {
     printf '❌ Cannot enter Git repository: %s\n' "$GIT_ROOT" >&2
     return 1
   }
-}
 
-git_commit_and_push() {
-  local COMMIT_MESSAGE="$1"
-
-  if ! git add .; then
-    printf '❌ Failed to stage changes.\n' >&2
-    return 1
-  fi
-
-  if git diff --cached --quiet; then
-    printf '❌ No changes to commit.\n' >&2
-    return 1
-  fi
-
-  if ! git commit -m "$COMMIT_MESSAGE"; then
-    printf '❌ Failed to create commit.\n' >&2
-    return 1
-  fi
-
-  if ! git push; then
-    printf '❌ Failed to push changes.\n' >&2
-    return 1
-  fi
-
-  printf '✅ Commit and push completed successfully.\n'
+  printf '📁 Git repository: %s\n' "$GIT_ROOT"
 }

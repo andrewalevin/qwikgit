@@ -1,26 +1,23 @@
+
 # 🍷 QwikGit Core
 
-**QwikGit** is a lightweight Bash-based Git automation CLI for simplifying everyday Git workflows.
-
-It provides two commands:
-
-- **Commit** — Add, Commit & Push.
-- **Tag** — Add, Commit, Push & Tag.
+QwikGit is a lightweight Bash-based Git automation CLI for simplifying everyday Git workflows and GitHub releases.
 
 ## Features
 
-- Simple command-line interface.
-- Automatic commit and push workflow.
-- Git tag and release workflow.
+- Automatic Git Add, Commit & Push.
+- Git tag creation and publishing.
+- GitHub Release creation.
 - Automatic project version detection.
-- Support for explicitly specified Git tags.
+- Custom Git tags and release titles.
+- Smart handling of repositories without pending changes.
 - Short command aliases.
-- No external dependencies beyond Bash and Git.
 
 ## Requirements
 
 - Bash
 - Git
+- GitHub CLI (`gh`) — required only for GitHub Releases.
 
 ## Installation
 
@@ -29,36 +26,20 @@ Clone the repository:
 ```bash
 git clone https://github.com/andrewalevin/qwikgit-core.git
 cd qwikgit-core
+chmod +x qwikgit.sh bin/*.sh
 ```
 
-Make the entry point executable:
+Authenticate GitHub CLI for release functionality:
 
 ```bash
-chmod +x qwikgit.sh
-```
-
-Run QwikGit:
-
-```bash
-./qwikgit.sh
+gh auth login
 ```
 
 ## Usage
 
-```bash
-qwikgit [command] [arguments]
-```
-
-### Commands
-
-| Command | Alias | Description |
-|---|---|---|
-| `commit` | `c` | Git Add, Commit & Push |
-| `tag` | `t` | Git Add, Commit, Push & Tag |
-
 ### Commit
 
-Add, commit and push Git changes.
+Add, commit and push changes.
 
 ```bash
 qwikgit
@@ -66,14 +47,11 @@ qwikgit commit
 qwikgit c
 ```
 
-Provide a custom commit message:
+Custom commit message:
 
 ```bash
 qwikgit commit "Fix bug"
-qwikgit c "Update README"
 ```
-
-**Default behavior:** Running `qwikgit` without arguments executes the `commit` command.
 
 ### Tag
 
@@ -84,31 +62,54 @@ qwikgit tag
 qwikgit t
 ```
 
-By default, QwikGit automatically detects the project version and uses it to generate the Git tag with a `v` prefix.
-
-For example, project version `0.1.2` produces:
-
-```text
-v0.1.2
-```
-
-You can also specify a tag explicitly:
+Specify a version:
 
 ```bash
-qwikgit tag v0.1.2
-qwikgit t v0.1.2
+qwikgit tag v1.2.3
 ```
 
-When an explicit tag is provided, automatic project version detection is skipped.
+If there are no changes or pending commits, QwikGit skips those operations and continues with tag creation.
 
-### Help
+### Release
 
-Display the command-line help:
+Create and publish a complete GitHub Release.
 
 ```bash
-qwikgit --help
-qwikgit -h
+qwikgit release
+qwikgit r
 ```
+
+Specify a version:
+
+```bash
+qwikgit release v1.2.3
+```
+
+Specify a custom release title:
+
+```bash
+qwikgit release v1.2.3 --title "QwikGit 1.2.3"
+```
+
+By default, the release title is identical to the Git tag.
+
+The release workflow:
+
+1. Stages changes.
+2. Creates a commit if necessary.
+3. Pushes pending commits.
+4. Creates a Git tag.
+5. Pushes the tag to origin.
+6. Creates a GitHub Release with generated release notes.
+
+## Version Detection
+
+QwikGit automatically detects the project version from:
+
+1. `VERSION`
+2. `pyproject.toml`
+
+The detected version is prefixed with `v` when creating a tag.
 
 ## Project Structure
 
@@ -116,48 +117,18 @@ qwikgit -h
 qwikgit-core/
 ├── bin/
 │   ├── git-add-commit-push.sh
-│   └── git-add-commit-push-tag.sh
+│   ├── git-add-commit-push-tag.sh
+│   └── git-add-commit-push-release.sh
 ├── lib/
-│   ├── git.sh
-│   └── version.sh
+│   ├── git-project-finder.sh
+│   ├── git-workflow.sh
+│   ├── github-release.sh
+│   └── version-project-detector.sh
 ├── qwikgit.sh
 ├── LICENSE
 └── README.md
 ```
 
-### Components
-
-- `qwikgit.sh` — Main CLI entry point and command dispatcher.
-- `bin/git-add-commit-push.sh` — Git Add, Commit & Push workflow.
-- `bin/git-add-commit-push-tag.sh` — Git Add, Commit, Push & Tag workflow.
-- `lib/git-project-finder.sh` — Shared Git functionality.
-- `lib/version-project-detector.sh` — Project version detection.
-
-## Architecture
-
-QwikGit uses a simple dispatcher architecture.
-
-```text
-                 qwikgit.sh
-                      |
-              Command Dispatcher
-                      |
-             +--------+--------+
-             |                 |
-           commit              tag
-             |                 |
-             v                 v
-      git-add-commit-     git-add-commit-
-        push.sh           push-tag.sh
-             |                 |
-             +--------+--------+
-                      |
-                    lib/
-```
-
-The main entry point is responsible only for command routing. Each workflow handles its own arguments and execution logic.
-
 ## License
 
 MIT License.
-

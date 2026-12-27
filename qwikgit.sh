@@ -6,17 +6,27 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 show_help() {
   cat <<EOF
+
 🍷 QwikGit - Git automation CLI
 
 Usage:
   qwikgit [command] [arguments]
 
 Commands:
-  commit, c    Git Add, Commit & Push
-  tag, t       Git Tag: Add, Commit, Push & Tag
+  commit, c       Git Add, Commit & Push
+  tag, t          Git Add, Commit, Push & Tag
+  release, r      Git Add, Commit, Push, Tag & GitHub Release
 
 Options:
-  -h, --help   Show this help
+  -h, --help      Show this help
+
+Examples:
+  qwikgit
+  qwikgit commit "Fix bug"
+  qwikgit tag v1.2.3
+  qwikgit release v1.2.3
+  qwikgit release v1.2.3 --title "QwikGit"
+
 EOF
 }
 
@@ -33,11 +43,18 @@ case "${1:-commit}" in
     exec "$SCRIPT_DIR/bin/git-add-commit-push-tag.sh" "$@"
     ;;
 
+  release|r)
+    shift
+    exec "$SCRIPT_DIR/bin/git-add-commit-push-tag-release.sh" "$@"
+    ;;
+
   -h|--help)
     show_help
     ;;
 
   *)
-    show_help
+    printf '❌ Unknown command: %s\n' "$1" >&2
+    show_help >&2
+    exit 1
     ;;
 esac
