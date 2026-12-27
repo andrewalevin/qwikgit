@@ -59,3 +59,4 @@ if ! git push origin "refs/tags/$TAG"; then
 fi
 
 printf '\n✅ Release completed successfully. - %s\n' "$TAG"
+
