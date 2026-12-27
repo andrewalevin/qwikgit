@@ -34,6 +34,10 @@ with open("pyproject.toml", "rb") as file:
 ' 2>/dev/null
 }
 
+
+
+
+
 get_version() {
   local VERSION
   local PROVIDER
