@@ -1,108 +1,162 @@
-# QwikGit
+# QwikGit Core
 
-Lightweight Git automation CLI written in Bash.
+**QwikGit** is a lightweight Bash-based Git automation CLI for simplifying everyday Git workflows.
 
-QwikGit automates common Git workflows with a minimal command interface. It provides two commands for committing, pushing changes, and creating versioned releases.
+It provides two commands:
+
+- **Commit** — Add, Commit & Push.
+- **Tag** — Add, Commit, Push & Tag.
 
 ## Features
 
-- Automatic Git repository detection.
-- Stage all changes with `git add .`.
-- Commit and push changes in one command.
-- Automatic timestamp-based commit messages.
-- Version-based Git releases with annotated commit messages.
-- Automatic Git tag creation and publishing.
-
-## Project Structure
-
-```text
-qwikgit/
-├── bin/
-│   ├── git-add-commit-push.sh
-│   └── git-add-commit-push-tag-release.sh
-├── lib/
-│   ├── git.sh
-│   └── version.sh
-└── qwikgit.sh
-```
-
-### Components
-
-| Path | Description |
-|---|---|
-| `qwikgit.sh` | Main CLI entry point and command dispatcher |
-| `bin/git-add-commit-push.sh` | Commit and push workflow |
-| `bin/git-add-commit-push-tag-release.sh` | Versioned release workflow |
-| `lib/git.sh` | Git repository detection and Git operations |
-| `lib/version.sh` | Project version detection |
-
-## Commands
-
-### `12` — Git Add, Commit & Push
-
-Stages all changes, creates a commit, and pushes it to the configured remote.
-
-```bash
-qwikgit 12
-```
-
-Without a custom message, QwikGit generates a timestamp:
-
-```text
-2026-12-27 12:30:45
-```
-
-You can also provide a custom commit message:
-
-```bash
-qwikgit 12 Update README
-qwikgit 12 Fix authentication logic
-```
-
-The command automatically searches for the Git repository in the current directory and its parent directories.
-
-### `23` — Git Release
-
-Creates a versioned Git release.
-
-```bash
-qwikgit 23
-```
-
-The command:
-
-1. Detects the project version from `pyproject.toml`.
-2. Creates a Git tag using the `vVERSION` format.
-3. Commits all changes with the message `Release vVERSION`.
-4. Pushes the commit.
-5. Creates and pushes the release tag.
-
-For example, with version `0.1.0`, the resulting tag is:
-
-```text
-v0.1.0
-```
-
-**Version detection:** The current implementation reads the version from the `[project].version` field in `pyproject.toml`. It requires Python 3.11 or newer.
+- Simple command-line interface.
+- Automatic commit and push workflow.
+- Git tag and release workflow.
+- Automatic project version detection.
+- Support for explicitly specified Git tags.
+- Short command aliases.
+- No external dependencies beyond Bash and Git.
 
 ## Requirements
 
 - Bash
 - Git
-- Python 3.11+ (required for version detection in command `23`)
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/andrewalevin/qwikgit-core.git
+cd qwikgit-core
+```
+
+Make the entry point executable:
+
+```bash
+chmod +x qwikgit.sh
+```
+
+Run QwikGit:
+
+```bash
+./qwikgit.sh
+```
 
 ## Usage
 
-Run QwikGit from any directory inside a Git repository:
-
 ```bash
-./qwikgit.sh 12
-./qwikgit.sh 12 Update project files
-./qwikgit.sh 23
+qwikgit [command] [arguments]
 ```
 
-The CLI searches the current directory and its parent directories to locate the Git repository root.
+### Commands
+
+| Command | Alias | Description |
+|---|---|---|
+| `commit` | `c` | Git Add, Commit & Push |
+| `tag` | `t` | Git Add, Commit, Push & Tag |
+
+### Commit
+
+Add, commit and push Git changes.
+
+```bash
+qwikgit
+qwikgit commit
+qwikgit c
+```
+
+Provide a custom commit message:
+
+```bash
+qwikgit commit "Fix bug"
+qwikgit c "Update README"
+```
+
+**Default behavior:** Running `qwikgit` without arguments executes the `commit` command.
+
+### Tag
+
+Add, commit, push and create a Git tag.
+
+```bash
+qwikgit tag
+qwikgit t
+```
+
+By default, QwikGit automatically detects the project version and uses it to generate the Git tag with a `v` prefix.
+
+For example, project version `0.1.2` produces:
+
+```text
+v0.1.2
+```
+
+You can also specify a tag explicitly:
+
+```bash
+qwikgit tag v0.1.2
+qwikgit t v0.1.2
+```
+
+When an explicit tag is provided, automatic project version detection is skipped.
+
+### Help
+
+Display the command-line help:
+
+```bash
+qwikgit --help
+qwikgit -h
+```
+
+## Project Structure
+
+```text
+qwikgit-core/
+├── bin/
+│   ├── git-add-commit-push.sh
+│   └── git-add-commit-push-tag.sh
+├── lib/
+│   ├── git.sh
+│   └── version.sh
+├── qwikgit.sh
+├── LICENSE
+└── README.md
+```
+
+### Components
+
+- `qwikgit.sh` — Main CLI entry point and command dispatcher.
+- `bin/git-add-commit-push.sh` — Git Add, Commit & Push workflow.
+- `bin/git-add-commit-push-tag.sh` — Git Add, Commit, Push & Tag workflow.
+- `lib/git.sh` — Shared Git functionality.
+- `lib/version.sh` — Project version detection.
+
+## Architecture
+
+QwikGit uses a simple dispatcher architecture.
+
+```text
+                 qwikgit.sh
+                      |
+              Command Dispatcher
+                      |
+             +--------+--------+
+             |                 |
+           commit              tag
+             |                 |
+             v                 v
+      git-add-commit-     git-add-commit-
+        push.sh           push-tag.sh
+             |                 |
+             +--------+--------+
+                      |
+                    lib/
+```
+
+The main entry point is responsible only for command routing. Each workflow handles its own arguments and execution logic.
 
 ## License
 
-See [LICENSE](LICENSE).
+MIT License.

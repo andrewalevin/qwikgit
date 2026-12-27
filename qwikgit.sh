@@ -1,32 +1,44 @@
+
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-case "${1:-}" in
-  12)
-    shift
-    exec "$SCRIPT_DIR/bin/git-add-commit-push.sh" "$@"
-    ;;
-
-  23)
-    shift
-    exec "$SCRIPT_DIR/bin/git-add-commit-push-tag-release.sh" "$@"
-    ;;
-
-  *)
-    cat <<EOF
+show_help() {
+  cat <<EOF
 QwikGit - Git automation CLI
 
 Usage:
-  qwikgit 12 [commit message]
-  qwikgit 23
+  qwikgit [command] [arguments]
 
 Commands:
-  12    Git Add, Commit & Push
-  23    Git Release: Commit, Push & Tag
+  commit, c    Git Add, Commit & Push
+  tag, t       Git Tag: Add, Commit, Push & Tag
+
+Options:
+  -h, --help   Show this help
 EOF
-    exit 1
+}
+
+case "${1:-commit}" in
+  commit|c)
+    if [[ $# -gt 0 ]]; then
+      shift
+    fi
+    exec "$SCRIPT_DIR/bin/git-add-commit-push.sh" "$@"
+    ;;
+
+  tag|t)
+    shift
+    exec "$SCRIPT_DIR/bin/git-add-commit-push-tag.sh" "$@"
+    ;;
+
+  -h|--help)
+    show_help
+    ;;
+
+  *)
+    show_help
     ;;
 esac
