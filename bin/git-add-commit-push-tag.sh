@@ -18,7 +18,6 @@ if [[ -n "${1:-}" ]]; then
   TAG="$1"
   printf '🏷️ Using specified Git tag: %s\n' "$TAG"
 else
-  printf '🔍 Detecting project version...\n'
 
   VERSION="$(get_version)" || {
     printf '❌ Project version not found.\n' >&2
@@ -32,8 +31,6 @@ else
 
   TAG="v$VERSION"
 
-  printf '✅ Project version detected: %s\n' "$VERSION"
-  printf '🏷️ Generated Git tag: %s\n' "$TAG"
 fi
 
 if ! git check-ref-format "refs/tags/$TAG"; then
@@ -55,11 +52,10 @@ if ! git tag "$TAG"; then
   exit 1
 fi
 
-printf '🚀 Pushing Git tag...\n'
 
 if ! git push origin "refs/tags/$TAG"; then
   printf '❌ Failed to push Git tag: %s\n' "$TAG" >&2
   exit 1
 fi
 
-printf '\n✅ Release %s completed successfully.\n' "$TAG"
+printf '\n✅ Release completed successfully. - %s\n' "$TAG"
