@@ -1,0 +1,109 @@
+name: Update Homebrew Formula
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  update-formula:
+    name: Update Homebrew Formula
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout QwikGit Core
+        uses: actions/checkout@v4
+
+      - name: Get release version
+        id: release
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Unsupported release tag: $TAG"
+            exit 1
+          fi
+
+          VERSION="${TAG#v}"
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Calculate SHA256
+        id: checksum
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          URL="https://github.com/andrewalevin/qwikgit-core/archive/refs/tags/${TAG}.tar.gz"
+
+          curl -L --fail --silent --show-error "$URL" -o source.tar.gz
+
+          SHA256="$(sha256sum source.tar.gz | awk '{print $1}')"
+
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Homebrew Tap
+        uses: actions/checkout@v4
+        with:
+          repository: andrewalevin/homebrew-qwikgit
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: homebrew-tap
+
+      - name: Update Formula
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+          SHA256: ${{ steps.checksum.outputs.sha256 }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          formula = Path("homebrew-tap/Formula/qwikgit.rb")
+          content = formula.read_text()
+
+          replacements = {
+              r'(?m)^(\s*url\s+")[^"]+(".*)$':
+                  rf'\g<1>https://github.com/andrewalevin/qwikgit-core/archive/refs/tags/{os.environ["TAG"]}.tar.gz\g<2>',
+
+              r'(?m)^(\s*sha256\s+")[^"]+(".*)$':
+                  rf'\g<1>{os.environ["SHA256"]}\g<2>',
+
+              r'(?m)^(\s*version\s+")[^"]+(".*)$':
+                  rf'\g<1>{os.environ["VERSION"]}\g<2>',
+          }
+
+          for pattern, replacement in replacements.items():
+              content, count = re.subn(pattern, replacement, content)
+              if count != 1:
+                  raise RuntimeError(
+                      f"Expected exactly one replacement for {pattern}, got {count}"
+                  )
+
+          formula.write_text(content)
+          PY
+
+      - name: Commit and Push
+        shell: bash
+        run: |
+          cd homebrew-tap
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add Formula/qwikgit.rb
+
+          if git diff --cached --quiet; then
+            echo "Formula is already up to date."
+            exit 0
+          fi
+
+          git commit -m "qwikgit ${{ steps.release.outputs.version }}"
+          git push
