@@ -5,7 +5,7 @@ on:
     types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   update-formula:
@@ -51,8 +51,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: andrewalevin/homebrew-qwikgit
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           path: homebrew-tap
+          persist-credentials: true
 
       - name: Update Formula
         env:
