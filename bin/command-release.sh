@@ -5,9 +5,10 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-source "$SCRIPT_DIR/lib/git-project-finder.sh"
-source "$SCRIPT_DIR/lib/git-workflow.sh"
-source "$SCRIPT_DIR/lib/version-project-detector.sh"
+source "$SCRIPT_DIR/lib/finder-git-repo.sh"
+source "$SCRIPT_DIR/lib/git-add-commit-push.sh"
+source "$SCRIPT_DIR/lib/git-tag.sh"
+source "$SCRIPT_DIR/lib/version-detector.sh"
 source "$SCRIPT_DIR/lib/github-release.sh"
 
 show_help() {

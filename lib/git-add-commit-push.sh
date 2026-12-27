@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 git_stage_changes() {
@@ -59,27 +58,6 @@ git_push_if_needed() {
   }
 }
 
-git_create_tag_if_needed() {
-  local TAG="$1"
-
-  if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1; then
-    printf 'ℹ️ Git tag already exists. Skipping: %s\n' "$TAG"
-    return 0
-  fi
-
-  git_create_tag "$TAG"
-}
-
-git_push_tag_if_needed() {
-  local TAG="$1"
-
-  if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
-    printf 'ℹ️ Git tag already pushed. Skipping: %s\n' "$TAG"
-    return 0
-  fi
-
-  git_push_tag "$TAG"
-}
 
 git_commit_and_push() {
   local COMMIT_MESSAGE="$1"
