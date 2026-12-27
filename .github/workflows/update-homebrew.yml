@@ -95,16 +95,16 @@ jobs:
         shell: bash
         run: |
           cd homebrew-tap
-
+            
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
+            
           git add Formula/qwikgit.rb
-
+            
           if git diff --cached --quiet; then
             echo "Formula is already up to date."
             exit 0
           fi
-
+            
           git commit -m "qwikgit ${{ steps.release.outputs.version }}"
-          git push
+          git push origin HEAD:main
