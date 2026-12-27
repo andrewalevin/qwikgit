@@ -4,8 +4,8 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-source "$SCRIPT_DIR/lib/git.sh"
-source "$SCRIPT_DIR/lib/version.sh"
+source "$SCRIPT_DIR/lib/git-project-finder.sh"
+source "$SCRIPT_DIR/lib/version-project-detector.sh"
 
 if [[ $# -gt 1 ]]; then
   printf '❌ Usage: qwikgit tag [version]\n' >&2

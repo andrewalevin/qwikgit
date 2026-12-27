@@ -1,5 +1,18 @@
 #!/usr/bin/env bash
 
+get_version_from_version_file() {
+  [[ -f "VERSION" ]] || return 1
+
+  local VERSION
+  VERSION="$(<VERSION)"
+  VERSION="${VERSION#"${VERSION%%[![:space:]]*}"}"
+  VERSION="${VERSION%"${VERSION##*[![:space:]]}"}"
+
+  [[ -n "$VERSION" ]] || return 1
+
+  printf '%s\n' "$VERSION"
+}
+
 get_version_from_pyproject() {
   [[ -f "pyproject.toml" ]] || return 1
 
@@ -26,6 +39,7 @@ get_version() {
   local PROVIDER
 
   local PROVIDERS=(
+    get_version_from_version_file
     get_version_from_pyproject
   )
 

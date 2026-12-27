@@ -130,8 +130,8 @@ qwikgit-core/
 - `qwikgit.sh` — Main CLI entry point and command dispatcher.
 - `bin/git-add-commit-push.sh` — Git Add, Commit & Push workflow.
 - `bin/git-add-commit-push-tag.sh` — Git Add, Commit, Push & Tag workflow.
-- `lib/git.sh` — Shared Git functionality.
-- `lib/version.sh` — Project version detection.
+- `lib/git-project-finder.sh` — Shared Git functionality.
+- `lib/version-project-detector.sh` — Project version detection.
 
 ## Architecture
 
