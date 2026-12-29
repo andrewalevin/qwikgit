@@ -55,6 +55,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 find_git_repo_select_dir || exit 1
+printf '\n'
 
 if [[ -z "$TAG" ]]; then
   VERSION="$(get_version)" || {
@@ -70,12 +71,19 @@ RELEASE_TITLE="${RELEASE_TITLE:-$TAG}"
 git_validate_tag "$TAG" || exit 1
 
 git_add_changes || exit 1
+printf '\n'
+
 git_commit_if_needed "Release $TAG" || exit 1
+printf '\n'
+
 git_push_if_needed || exit 1
+printf '\n'
 
 git_create_tag_if_needed "$TAG" || exit 1
 git_push_tag_if_needed "$TAG" || exit 1
+printf '\n'
 
 github_create_release_if_needed "$TAG" "$RELEASE_TITLE" || exit 1
+printf '\n'
 
 printf '\n✅ GitHub Release published successfully: %s\n' "$TAG"
