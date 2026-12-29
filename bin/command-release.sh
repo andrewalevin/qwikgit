@@ -5,7 +5,7 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-source "$SCRIPT_DIR/lib/finder-git-repo.sh"
+source "$SCRIPT_DIR/lib/finder-git-repo-select-dir.sh"
 source "$SCRIPT_DIR/lib/git-add-commit-push.sh"
 source "$SCRIPT_DIR/lib/git-tag.sh"
 source "$SCRIPT_DIR/lib/version-detector.sh"
@@ -54,7 +54,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-prepare_git_root || exit 1
+find_git_repo_select_dir || exit 1
 
 if [[ -z "$TAG" ]]; then
   VERSION="$(get_version)" || {
@@ -69,7 +69,7 @@ RELEASE_TITLE="${RELEASE_TITLE:-$TAG}"
 
 git_validate_tag "$TAG" || exit 1
 
-git_stage_changes || exit 1
+git_add_changes || exit 1
 git_commit_if_needed "Release $TAG" || exit 1
 git_push_if_needed || exit 1
 

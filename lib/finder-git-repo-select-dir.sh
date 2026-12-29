@@ -16,10 +16,8 @@ find_git_root() {
   return 1
 }
 
-prepare_git_root() {
+find_git_repo_select_dir() {
   local GIT_ROOT
-
-  printf '🔍 Searching for Git repository...\n'
 
   GIT_ROOT="$(find_git_root)" || {
     printf '❌ Git repository not found.\n' >&2
@@ -31,5 +29,5 @@ prepare_git_root() {
     return 1
   }
 
-  printf '📁 Git repository: %s\n' "$GIT_ROOT"
+  printf '🗂️️ Git repository: %s\n' "$GIT_ROOT"
 }

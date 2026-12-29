@@ -1,11 +1,10 @@
-
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-source "$SCRIPT_DIR/lib/finder-git-repo.sh"
+source "$SCRIPT_DIR/lib/finder-git-repo-select-dir.sh"
 source "$SCRIPT_DIR/lib/git-add-commit-push.sh"
 source "$SCRIPT_DIR/lib/git-tag.sh"
 source "$SCRIPT_DIR/lib/version-detector.sh"
@@ -25,7 +24,7 @@ if [[ $# -gt 1 ]]; then
   exit 1
 fi
 
-prepare_git_root || exit 1
+find_git_repo_select_dir || exit 1
 
 TAG="${1:-}"
 
@@ -40,7 +39,7 @@ fi
 
 git_validate_tag "$TAG" || exit 1
 
-git_stage_changes || exit 1
+git_add_changes || exit 1
 git_commit_if_needed "Release $TAG" || exit 1
 git_push_if_needed || exit 1
 

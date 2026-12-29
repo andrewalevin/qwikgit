@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-git_stage_changes() {
+git_add_changes() {
   if ! git add .; then
-    printf '❌ Failed to stage changes.\n' >&2
+    printf '❌ Failed to add changes.\n' >&2
     return 1
   fi
 }
@@ -14,8 +14,6 @@ git_commit_if_needed() {
     printf 'ℹ️ No changes to commit. Skipping commit.\n'
     return 0
   fi
-
-  printf '📝 Creating Git commit...\n'
 
   if ! git commit -m "$COMMIT_MESSAGE"; then
     printf '❌ Failed to create commit.\n' >&2
@@ -50,27 +48,8 @@ git_push_if_needed() {
     return 0
   fi
 
-  printf '🚀 Pushing %s pending commit(s)...\n' "$PENDING_COMMITS"
-
   git push || {
     printf '❌ Failed to push changes.\n' >&2
     return 1
   }
-}
-
-
-git_commit_and_push() {
-  local COMMIT_MESSAGE="$1"
-
-  git_stage_changes || return 1
-
-  if git diff --cached --quiet; then
-    printf '❌ No changes to commit.\n' >&2
-    return 1
-  fi
-
-  git_commit_if_needed "$COMMIT_MESSAGE" || return 1
-  git_push_if_needed || return 1
-
-  printf '✅ Commit and push completed successfully.\n'
 }
