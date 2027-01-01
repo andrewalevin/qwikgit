@@ -1,4 +1,3 @@
-
 name: Update Homebrew Formula
 
 on:
@@ -35,7 +34,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Calculate SHA256
+      - name: Calculate Core SHA256
         id: checksum
         env:
           TAG: ${{ steps.release.outputs.tag }}
@@ -69,11 +68,31 @@ jobs:
           path: homebrew-tap
           persist-credentials: true
 
+      - name: Calculate Setup SHA256
+        id: setup
+        shell: bash
+        run: |
+          FILE="homebrew-tap/Formula/setup.sh"
+
+          if [[ ! -f "$FILE" ]]; then
+            echo "::error::Missing Formula/setup.sh"
+            exit 1
+          fi
+
+          SHA256="$(sha256sum "$FILE" | awk '{print $1}')"
+          TAP_COMMIT="$(git -C homebrew-tap rev-parse HEAD)"
+          URL="https://raw.githubusercontent.com/andrewalevin/homebrew-qwikgit/${TAP_COMMIT}/Formula/setup.sh"
+
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
       - name: Generate Formula
         env:
           VERSION: ${{ steps.release.outputs.version }}
           TAG: ${{ steps.release.outputs.tag }}
           SHA256: ${{ steps.checksum.outputs.sha256 }}
+          SETUP_SHA256: ${{ steps.setup.outputs.sha256 }}
+          SETUP_URL: ${{ steps.setup.outputs.url }}
         shell: bash
         run: |
           python3 - <<'PY'
@@ -90,6 +109,8 @@ jobs:
               "@VERSION@": os.environ["VERSION"],
               "@TAG@": os.environ["TAG"],
               "@SHA256@": os.environ["SHA256"],
+              "@SETUP_SHA256@": os.environ["SETUP_SHA256"],
+              "@SETUP_URL@": os.environ["SETUP_URL"],
           }
 
           for placeholder, value in replacements.items():
@@ -110,6 +131,7 @@ jobs:
           PY
 
       - name: Validate Formula
+        shell: bash
         run: |
           ruby -c homebrew-tap/Formula/qwikgit.rb
 
