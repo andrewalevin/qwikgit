@@ -25,7 +25,6 @@ if [[ $# -gt 1 ]]; then
 fi
 
 find_git_repo_select_dir || exit 1
-printf '\n'
 
 TAG="${1:-}"
 

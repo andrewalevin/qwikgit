@@ -18,7 +18,6 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 fi
 
 find_git_repo_select_dir || exit 1
-printf '\n'
 
 git_add_changes || return 1
 printf '\n'

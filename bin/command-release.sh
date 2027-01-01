@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
@@ -55,7 +54,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 find_git_repo_select_dir || exit 1
-printf '\n'
 
 if [[ -z "$TAG" ]]; then
   VERSION="$(get_version)" || {
