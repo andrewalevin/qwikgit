@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 github_require_cli() {
@@ -24,9 +23,7 @@ github_create_release() {
   github_require_cli || return 1
   github_require_auth || return 1
 
-  printf '\n🚀 Creating GitHub Release...\n'
-  printf '🏷️ Tag: %s\n' "$TAG"
-  printf '📦 Title: %s\n' "$RELEASE_TITLE"
+  printf '\n🚀 Creating GitHub Release... | 🏷️ Tag: %s | 📦 Title: %s\n' "$TAG" "$RELEASE_TITLE"
 
   gh release create "$TAG" \
     --title "$RELEASE_TITLE" \
@@ -34,8 +31,6 @@ github_create_release() {
       printf '❌ Failed to create GitHub Release.\n' >&2
       return 1
     }
-
-  printf '\n✅ GitHub Release created successfully: %s\n' "$TAG"
 }
 
 github_create_release_if_needed() {

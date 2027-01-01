@@ -3,8 +3,6 @@
 git_create_tag() {
   local TAG="$1"
 
-  printf '🏷️ Creating Git tag: %s\n' "$TAG"
-
   git tag "$TAG" || {
     printf '❌ Failed to create Git tag: %s\n' "$TAG" >&2
     return 1
@@ -25,7 +23,7 @@ git_create_tag_if_needed() {
 git_push_tag() {
   local TAG="$1"
 
-  printf '🚀 Pushing Git tag: %s\n' "$TAG"
+  printf '🚀 Pushing Git tag: %s | 🏷️ Creating Git tag: %s\n' "$TAG" "$TAG"
 
   git push origin "refs/tags/$TAG" || {
     printf '❌ Failed to push Git tag: %s\n' "$TAG" >&2
