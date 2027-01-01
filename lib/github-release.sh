@@ -47,5 +47,5 @@ github_create_release_view() {
 
   github_create_release "$TAG" "$RELEASE_TITLE"
 
-  printf '\n\n'
+  printf '\n'
 }

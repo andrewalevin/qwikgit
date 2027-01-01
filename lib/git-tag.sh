@@ -56,5 +56,5 @@ git_tag_and_push_view() {
   git_create_tag_if_needed "$TAG" || return 1
 
   git_push_tag_if_needed "$TAG" || return 1
-  printf '\n\n'
+  printf '\n'
 }
