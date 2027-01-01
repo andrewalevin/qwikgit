@@ -26,35 +26,12 @@ fi
 
 find_git_repo_select_dir || exit 1
 
-TAG="${1:-}"
+VERSION="$(get_version)" || exit 1
 
-if [[ -z "$TAG" ]]; then
-  VERSION="$(get_version)" || {
-    printf '❌ Project version not found.\n' >&2
-    exit 1
-  }
+TAG="v$VERSION"
 
-  TAG="v$VERSION"
-fi
+git_add_commit_and_push_view "Tag $TAG" || exit 1
 
-git_validate_tag "$TAG" || exit 1
+git_tag_and_push_view "$TAG" || exit 1
 
-git_add_changes || exit 1
-printf '\n'
-
-git_commit_if_needed "Release $TAG" || exit 1
-printf '\n'
-
-git_push_if_needed || exit 1
-printf '\n'
-
-
-printf '🚀 Creating Git tag and pushing: 🏷 Tag: %s\n' "$TAG"
-
-git_create_tag_if_needed "$TAG" || exit 1
-
-git_push_tag_if_needed "$TAG" || exit 1
-printf '\n'
-
-
-printf '\n✅ Tag published successfully: %s\n' "$TAG"
+printf '✅ Tag published successfully.\n'

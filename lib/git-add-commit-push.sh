@@ -11,7 +11,7 @@ git_commit_if_needed() {
   local COMMIT_MESSAGE="$1"
 
   if git diff --cached --quiet; then
-    printf 'ℹ️ No changes to commit. Skipping commit.\n'
+    printf 'ℹ️ No changes to commit.\n'
     return 0
   fi
 
@@ -44,7 +44,7 @@ git_push_if_needed() {
   }
 
   if [[ "$PENDING_COMMITS" -eq 0 ]]; then
-    printf 'ℹ️ No pending commits. Skipping push.\n'
+    printf 'ℹ️ No pending commits.\n'
     return 0
   fi
 
