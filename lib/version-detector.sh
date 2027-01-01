@@ -56,5 +56,7 @@ get_version() {
     fi
   done
 
+  printf '❌ Project version not found.\n'
+
   return 1
 }
