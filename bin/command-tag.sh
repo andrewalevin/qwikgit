@@ -26,12 +26,14 @@ fi
 
 find_git_repo_select_dir || exit 1
 
-VERSION="$(get_version)" || exit 1
+TAG="${1:-}"
 
-TAG="v$VERSION"
+if [[ -z "$TAG" ]]; then
+  VERSION="$(get_version)" || exit 1
+  TAG="v$VERSION"
+fi
 
 git_add_commit_and_push_view "Tag $TAG" || exit 1
-
 git_tag_and_push_view "$TAG" || exit 1
 
 printf '✅ Tag published successfully.\n'
