@@ -1,0 +1,57 @@
+name: Update APT Repository
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apt-qwikgit-repository
+  cancel-in-progress: false
+
+jobs:
+  dispatch-apt:
+    name: Publish APT Package
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate Release Tag
+        id: release
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unsupported release tag: $TAG"
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Verify APT Repository Token
+        env:
+          APT_TOKEN: ${{ secrets.APT_REPO_TOKEN }}
+        run: |
+          if [[ -z "$APT_TOKEN" ]]; then
+            echo "::error::APT_REPO_TOKEN is missing."
+            exit 1
+          fi
+
+      - name: Trigger APT Repository Build
+        env:
+          APT_TOKEN: ${{ secrets.APT_REPO_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error \
+            --request POST \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $APT_TOKEN" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/andrewalevin/apt-qwikgit/dispatches \
+            --data "$(jq -n --arg tag "$TAG" '{event_type:"publish-apt",client_payload:{tag:$tag}}')"
+
+          echo "Dispatched APT publication for $TAG"
