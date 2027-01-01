@@ -72,16 +72,16 @@ jobs:
         id: setup
         shell: bash
         run: |
-          FILE="homebrew-tap/Formula/setup.sh"
+          FILE="homebrew-tap/Formula/magic-setup.sh"
 
           if [[ ! -f "$FILE" ]]; then
-            echo "::error::Missing Formula/setup.sh"
+            echo "::error::Missing Formula/magic-setup.sh"
             exit 1
           fi
 
           SHA256="$(sha256sum "$FILE" | awk '{print $1}')"
           TAP_COMMIT="$(git -C homebrew-tap rev-parse HEAD)"
-          URL="https://raw.githubusercontent.com/andrewalevin/homebrew-qwikgit/${TAP_COMMIT}/Formula/setup.sh"
+          URL="https://raw.githubusercontent.com/andrewalevin/homebrew-qwikgit/${TAP_COMMIT}/Formula/magic-setup.sh"
 
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
