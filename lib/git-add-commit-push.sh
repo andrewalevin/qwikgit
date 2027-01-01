@@ -58,7 +58,7 @@ git_push_if_needed() {
 
 git_add_commit_and_push_view() {
   local COMMIT="$1"
-  printf '🚀 Add, commit and push. | 🏷 Commit: %s\n' "$COMMIT"
+  printf '🚀 Add, commit and push. | 🏷 commit: %s\n' "$COMMIT"
   git_add_changes || return 1
 
   git_commit_if_needed "$COMMIT" || return 1

@@ -53,7 +53,7 @@ git_validate_tag() {
 git_tag_and_push_view() {
   local TAG="$1"
 
-  printf '🚀 Creating Git tag and pushing. | 🏷 Tag: %s\n' "$TAG"
+  printf '🚀 Creating Git tag and pushing. | 🏷 tag: %s\n' "$TAG"
 
   git_validate_tag "$TAG" || exit 1
 
