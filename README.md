@@ -132,3 +132,4 @@ qwikgit-core/
 ## License
 
 MIT License.
+
