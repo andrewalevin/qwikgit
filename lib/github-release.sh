@@ -41,8 +41,8 @@ github_create_release_view() {
   github_require_auth || return 1
 
   if gh release view "$TAG" >/dev/null 2>&1; then
-    printf 'ℹ️ GitHub Release already exists. Skipping: %s\n' "$TAG"
-    return 0
+    printf 'ℹ️ GitHub Release already exists.\n'
+    return 1
   fi
 
   github_create_release "$TAG" "$RELEASE_TITLE"

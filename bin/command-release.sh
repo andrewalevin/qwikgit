@@ -65,12 +65,10 @@ if [[ -z "$TAG" ]]; then
 fi
 
 
-git_validate_tag "$TAG" || exit 1
-
 git_add_commit_and_push_view "Release $TAG" || exit 1
 
 git_tag_and_push_view "$TAG" || exit 1
 
 github_create_release_view "$TAG" "$TAG" || exit 1
 
-printf '✅ GitHub Release published successfully: %s\n' "$TAG"
+printf '✅ GitHub Release published successfully.'
