@@ -35,6 +35,21 @@ Authenticate GitHub CLI for release functionality:
 gh auth login
 ```
 
+## APT Installation
+
+On Debian, Ubuntu, and Raspberry Pi OS:
+
+```bash
+curl -fsSL https://andrewalevin.github.io/apt-qwikgit/key.gpg \
+  | sudo gpg --dearmor -o /usr/share/keyrings/apt-qwikgit.gpg
+
+echo "deb [signed-by=/usr/share/keyrings/apt-qwikgit.gpg] https://andrewalevin.github.io/apt-qwikgit stable main" \
+  | sudo tee /etc/apt/sources.list.d/qwikgit.list
+
+sudo apt update
+sudo apt install qwikgit
+```
+
 ## Usage
 
 ### Commit
