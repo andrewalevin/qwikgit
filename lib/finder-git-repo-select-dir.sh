@@ -29,5 +29,5 @@ find_git_repo_select_dir() {
     return 1
   }
 
-  printf '🗂️️ Git repository: %s\n' "$GIT_ROOT"
+  printf '🗂️️ Git repository: %s\n\n' "$GIT_ROOT"
 }

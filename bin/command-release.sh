@@ -64,27 +64,13 @@ if [[ -z "$TAG" ]]; then
   TAG="v$VERSION"
 fi
 
-RELEASE_TITLE="${RELEASE_TITLE:-$TAG}"
 
 git_validate_tag "$TAG" || exit 1
 
+git_add_commit_and_push_view "Release $TAG" || exit 1
 
-COMMIT="Release $TAG"
+git_tag_and_push_view "$TAG" || exit 1
 
-printf '🚀 Add, commit and pushing: 🏷 Tag: %s\n' "$TAG"
-git_add_changes || exit 1
-git_commit_if_needed "$COMMIT" || exit 1
-git_push_if_needed || exit 1
-
-printf '🚀 Creating Git tag and pushing: 🏷 Tag: %s\n' "$TAG"
-git_create_tag_if_needed "$TAG" || exit 1
-git_push_tag_if_needed "$TAG" || exit 1
-printf '\n'
-
-
-printf '🚀 Creating GitHub Release... | 🏷️ Tag: %s | 📦 Title: %s\n' "$TAG" "$RELEASE_TITLE"
-github_create_release_if_needed "$TAG" "$RELEASE_TITLE" || exit 1
-printf '\n'
-
+github_create_release_view "$TAG" "$TAG" || exit 1
 
 printf '✅ GitHub Release published successfully: %s\n' "$TAG"

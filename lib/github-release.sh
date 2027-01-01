@@ -31,9 +31,11 @@ github_create_release() {
     }
 }
 
-github_create_release_if_needed() {
+github_create_release_view() {
   local TAG="$1"
   local RELEASE_TITLE="$2"
+
+  printf '🚀 Creating GitHub Release... | 🏷️ Tag: %s | 📦 Title: %s\n' "$TAG" "$RELEASE_TITLE"
 
   github_require_cli || return 1
   github_require_auth || return 1
@@ -44,4 +46,6 @@ github_create_release_if_needed() {
   fi
 
   github_create_release "$TAG" "$RELEASE_TITLE"
+
+  printf '\n\n'
 }

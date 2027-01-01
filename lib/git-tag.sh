@@ -48,3 +48,14 @@ git_validate_tag() {
     return 1
   fi
 }
+
+
+git_tag_and_push_view() {
+  local TAG="$1"
+  printf '🚀 Creating Git tag and pushing: 🏷 Tag: %s\n' "$TAG"
+  git_create_tag_if_needed "$TAG" || return 1
+  printf '\n'
+
+  git_push_tag_if_needed "$TAG" || return 1
+  printf '\n\n'
+}
