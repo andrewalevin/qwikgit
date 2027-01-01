@@ -44,7 +44,7 @@ github_create_release_view() {
   local TAG="$1"
   local RELEASE_TITLE="$2"
 
-  printf '🚀 Create GitHub Release 🏷 Tag: %s ⟶ 📦 Release: %s\n' "$TAG" "$RELEASE_TITLE"
+  printf '🚀 Create GitHub Release | 🏷 Tag: %s ⟶ 📦 Release: %s\n' "$TAG" "$RELEASE_TITLE"
 
   github_require_cli || return 1
   github_require_auth || return 1
