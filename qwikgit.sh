@@ -48,6 +48,12 @@ case "${1:-commit}" in
     exec "$SCRIPT_DIR/bin/command-release.sh" "$@"
     ;;
 
+
+  pull|p)
+    shift
+    exec "$SCRIPT_DIR/bin/command-pull.sh" "$@"
+    ;;
+
   -h|--help)
     show_help
     ;;
