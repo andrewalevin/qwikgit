@@ -30,10 +30,10 @@ git_push_if_needed() {
   if [[ -z "$UPSTREAM" ]]; then
     printf '🚀 No upstream configured. Pushing current branch...\n'
 
-    git push || {
+    if ! git push; then
       printf '❌ Failed to push changes.\n' >&2
       return 1
-    }
+    fi
 
     return 0
   fi
@@ -48,22 +48,23 @@ git_push_if_needed() {
     return 0
   fi
 
-  git push || {
+  if ! git push; then
     printf '❌ Failed to push changes.\n' >&2
     return 1
-  }
+  fi
 }
-
-
 
 git_add_commit_and_push_view() {
   local COMMIT="$1"
-  printf '🚀 Add, commit and push. | 🏷 commit: %s\n' "$COMMIT"
-  git_add_changes || return 1
 
+  printf '🚀 Add, commit and push | 📝 Commit: %s\n' "$COMMIT"
+
+  git_add_changes || return 1
   git_commit_if_needed "$COMMIT" || return 1
+
   printf '\n'
 
   git_push_if_needed || return 1
+
   printf '\n'
 }

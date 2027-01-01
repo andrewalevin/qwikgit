@@ -5,6 +5,7 @@ get_version_from_version_file() {
 
   local VERSION
   VERSION="$(<VERSION)"
+
   VERSION="${VERSION#"${VERSION%%[![:space:]]*}"}"
   VERSION="${VERSION%"${VERSION##*[![:space:]]}"}"
 
@@ -34,10 +35,6 @@ with open("pyproject.toml", "rb") as file:
 ' 2>/dev/null
 }
 
-
-
-
-
 get_version() {
   local VERSION
   local PROVIDER
@@ -48,15 +45,12 @@ get_version() {
   )
 
   for PROVIDER in "${PROVIDERS[@]}"; do
-    VERSION="$("$PROVIDER")" || continue
-
-    if [[ -n "$VERSION" ]]; then
+    if VERSION="$("$PROVIDER")" && [[ -n "$VERSION" ]]; then
       printf '%s\n' "$VERSION"
       return 0
     fi
   done
 
-  printf '❌ Project version not found.\n'
-
+  printf '❌ Project version not found.\n' >&2
   return 1
 }

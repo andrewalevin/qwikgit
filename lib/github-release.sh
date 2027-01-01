@@ -20,32 +20,36 @@ github_create_release() {
   local TAG="$1"
   local RELEASE_TITLE="$2"
 
-  github_require_cli || return 1
-  github_require_auth || return 1
-
-  gh release create "$TAG" \
+  if ! gh release create "$TAG" \
     --title "$RELEASE_TITLE" \
-    --generate-notes || {
-      printf '❌ Failed to create GitHub Release.\n' >&2
-      return 1
-    }
+    --generate-notes; then
+    printf '❌ Failed to create GitHub Release.\n' >&2
+    return 1
+  fi
+}
+
+github_create_release_if_needed() {
+  local TAG="$1"
+  local RELEASE_TITLE="$2"
+
+  if gh release view "$TAG" >/dev/null 2>&1; then
+    printf 'ℹ️ GitHub Release already exists.\n'
+    return 0
+  fi
+
+  github_create_release "$TAG" "$RELEASE_TITLE"
 }
 
 github_create_release_view() {
   local TAG="$1"
   local RELEASE_TITLE="$2"
 
-  printf '🚀 Creating GitHub Release. | 🏷 tag: %s | 📦release: %s\n' "$TAG" "$RELEASE_TITLE"
+  printf '🚀 Create GitHub Release | 🏷 Tag: %s | 📦 Release: %s\n' "$TAG" "$RELEASE_TITLE"
 
   github_require_cli || return 1
   github_require_auth || return 1
 
-  if gh release view "$TAG" >/dev/null 2>&1; then
-    printf 'ℹ️ GitHub Release already exists.\n'
-    return 1
-  fi
-
-  github_create_release "$TAG" "$RELEASE_TITLE"
+  github_create_release_if_needed "$TAG" "$RELEASE_TITLE" || return 1
 
   printf '\n'
 }

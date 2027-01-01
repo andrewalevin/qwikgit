@@ -34,6 +34,7 @@ if [[ -z "$TAG" ]]; then
 fi
 
 git_add_commit_and_push_view "Tag $TAG" || exit 1
+
 git_tag_and_push_view "$TAG" || exit 1
 
 printf '✅ Tag published successfully.\n'
