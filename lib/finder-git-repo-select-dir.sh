@@ -1,56 +1,21 @@
 #!/usr/bin/env bash
 
-get_version_from_version_file() {
-  [[ -f "VERSION" ]] || return 1
-
-  local VERSION
-  VERSION="$(<VERSION)"
-
-  VERSION="${VERSION#"${VERSION%%[![:space:]]*}"}"
-  VERSION="${VERSION%"${VERSION##*[![:space:]]}"}"
-
-  [[ -n "$VERSION" ]] || return 1
-
-  printf '%s\n' "$VERSION"
+find_git_root() {
+  git rev-parse --show-toplevel 2>/dev/null
 }
 
-get_version_from_pyproject() {
-  [[ -f "pyproject.toml" ]] || return 1
+find_git_repo_select_dir() {
+  local GIT_ROOT
 
-  local PYTHON
-
-  if command -v python3 >/dev/null 2>&1; then
-    PYTHON="python3"
-  elif command -v python >/dev/null 2>&1; then
-    PYTHON="python"
-  else
+  GIT_ROOT="$(find_git_root)" || {
+    printf '❌ Git repository not found.\n' >&2
     return 1
-  fi
+  }
 
-  "$PYTHON" -c '
-import tomllib
+  cd "$GIT_ROOT" || {
+    printf '❌ Cannot enter Git repository: %s\n' "$GIT_ROOT" >&2
+    return 1
+  }
 
-with open("pyproject.toml", "rb") as file:
-    print(tomllib.load(file)["project"]["version"])
-' 2>/dev/null
-}
-
-get_version() {
-  local VERSION
-  local PROVIDER
-
-  local PROVIDERS=(
-    get_version_from_version_file
-    get_version_from_pyproject
-  )
-
-  for PROVIDER in "${PROVIDERS[@]}"; do
-    if VERSION="$("$PROVIDER")" && [[ -n "$VERSION" ]]; then
-      printf '%s\n' "$VERSION"
-      return 0
-    fi
-  done
-
-  printf '❌ Project version not found.\n' >&2
-  return 1
+  printf '🗂️ Git repository: %s\n\n' "$GIT_ROOT"
 }
