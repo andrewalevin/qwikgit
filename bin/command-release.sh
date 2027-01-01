@@ -71,4 +71,4 @@ git_tag_and_push_view "$TAG" || exit 1
 
 github_create_release_view "$TAG" "$TAG" || exit 1
 
-printf '✅ GitHub Release published successfully.'
+printf '✅ GitHub Release published successfully.\n'
