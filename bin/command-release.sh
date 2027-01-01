@@ -68,20 +68,23 @@ RELEASE_TITLE="${RELEASE_TITLE:-$TAG}"
 
 git_validate_tag "$TAG" || exit 1
 
+
+COMMIT="Release $TAG"
+
+printf '🚀 Add, commit and pushing: 🏷 Tag: %s\n' "$TAG"
 git_add_changes || exit 1
-printf '\n'
-
-git_commit_if_needed "Release $TAG" || exit 1
-printf '\n'
-
+git_commit_if_needed "$COMMIT" || exit 1
 git_push_if_needed || exit 1
-printf '\n'
 
+printf '🚀 Creating Git tag and pushing: 🏷 Tag: %s\n' "$TAG"
 git_create_tag_if_needed "$TAG" || exit 1
 git_push_tag_if_needed "$TAG" || exit 1
 printf '\n'
 
+
+printf '🚀 Creating GitHub Release... | 🏷️ Tag: %s | 📦 Title: %s\n' "$TAG" "$RELEASE_TITLE"
 github_create_release_if_needed "$TAG" "$RELEASE_TITLE" || exit 1
 printf '\n'
 
-printf '\n✅ GitHub Release published successfully: %s\n' "$TAG"
+
+printf '✅ GitHub Release published successfully: %s\n' "$TAG"

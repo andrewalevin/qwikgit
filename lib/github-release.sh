@@ -23,8 +23,6 @@ github_create_release() {
   github_require_cli || return 1
   github_require_auth || return 1
 
-  printf '\n🚀 Creating GitHub Release... | 🏷️ Tag: %s | 📦 Title: %s\n' "$TAG" "$RELEASE_TITLE"
-
   gh release create "$TAG" \
     --title "$RELEASE_TITLE" \
     --generate-notes || {

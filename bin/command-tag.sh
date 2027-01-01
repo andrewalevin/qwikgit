@@ -48,8 +48,13 @@ printf '\n'
 git_push_if_needed || exit 1
 printf '\n'
 
+
+printf '🚀 Creating Git tag and pushing: 🏷 Tag: %s\n' "$TAG"
+
 git_create_tag_if_needed "$TAG" || exit 1
+
 git_push_tag_if_needed "$TAG" || exit 1
 printf '\n'
+
 
 printf '\n✅ Tag published successfully: %s\n' "$TAG"
